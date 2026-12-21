@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Cheetah PS" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <title>Cheetah PlayStation — إدارة الصالة والكافيتريا</title>
   <style>
     :root {
@@ -3953,27 +3956,11 @@
        * ========================================================= */
       let deferredInstallPrompt = null;
 
-      try {
-        const logoImgEl = document.querySelector('.brand-logo-img');
-        const iconSrc = logoImgEl ? logoImgEl.getAttribute('src') : '';
-        const manifestObj = {
-          name: 'Cheetah PlayStation',
-          short_name: 'Cheetah PS',
-          description: 'إدارة صالة البلايستيشن والكافيتريا والشيفت',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#171716',
-          theme_color: '#171716',
-          lang: 'ar',
-          dir: 'rtl',
-          icons: iconSrc ? [{ src: iconSrc, sizes: '512x512', type: 'image/jpeg', purpose: 'any' }] : []
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const mLink = document.createElement('link');
-        mLink.rel = 'manifest';
-        mLink.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(mLink);
-      } catch (e) {}
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
 
       window.addEventListener('beforeinstallprompt', e => {
         e.preventDefault();
